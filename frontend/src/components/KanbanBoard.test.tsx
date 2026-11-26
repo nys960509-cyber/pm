@@ -43,4 +43,33 @@ describe("KanbanBoard", () => {
 
     expect(within(column).queryByText("New card")).not.toBeInTheDocument();
   });
+
+  it("trims a new card and supplies default details", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    await userEvent.type(within(column).getByPlaceholderText(/card title/i), "  Draft plan  ");
+    await userEvent.click(within(column).getByRole("button", { name: /add card/i }));
+
+    expect(within(column).getByText("Draft plan")).toBeInTheDocument();
+    expect(within(column).getByText("No details yet.")).toBeInTheDocument();
+  });
+
+  it("cancels a new card form", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    await userEvent.type(within(column).getByPlaceholderText(/card title/i), "Discard me");
+    await userEvent.click(within(column).getByRole("button", { name: /cancel/i }));
+
+    expect(within(column).queryByPlaceholderText(/card title/i)).not.toBeInTheDocument();
+    expect(within(column).queryByText("Discard me")).not.toBeInTheDocument();
+  });
+
+  it("shows the empty drop target after removing a column's last card", async () => {
+    render(<KanbanBoard />);
+    const review = screen.getByTestId("column-col-review");
+    await userEvent.click(within(review).getByRole("button", { name: /delete qa micro-interactions/i }));
+    expect(within(review).getByText("Drop a card here")).toBeInTheDocument();
+  });
 });

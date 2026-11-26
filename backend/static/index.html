@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project Management MVP</title>
+  </head>
+  <body>
+    <main>
+      <h1>Hello, Project Management MVP</h1>
+      <p>The static page is being served by FastAPI.</p>
+      <button id="check-api" type="button">Check API</button>
+      <p id="api-result" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      document.querySelector("#check-api").addEventListener("click", async () => {
+        const result = document.querySelector("#api-result");
+        result.textContent = "Checking…";
+        try {
+          const response = await fetch("/api/hello");
+          const data = await response.json();
+          result.textContent = data.message;
+        } catch {
+          result.textContent = "Could not reach the API.";
+        }
+      });
+    </script>
+  </body>
+</html>

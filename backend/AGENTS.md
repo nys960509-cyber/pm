@@ -1,1 +1,9 @@
-This file should be updated with a description of the Backend
+# Backend
+
+The backend is a Python FastAPI application. Dependencies are declared in `pyproject.toml` and managed with `uv`. It serves the static frontend at `/`, exposes `GET /api/hello` as a smoke-test endpoint, and provides `/api/auth/login`, `/api/auth/me`, and `/api/auth/logout`. The application entry point is `app/main.py` (`app.main:app`).
+
+The MVP auth layer keeps opaque session IDs in an in-memory map and sends the ID in an HttpOnly SameSite=Lax cookie. The hardcoded credentials and session validation stay in `app/auth.py` on the server.
+
+Run the app from `backend/` with `uv run uvicorn app.main:app --reload`. Backend tests belong in `backend/tests/` and can be run with `uv run pytest`.
+
+Follow the root `AGENTS.md` and the approved `docs/PLAN.md`. Keep secrets out of source and container images; runtime configuration is passed through environment variables.
