@@ -1,12 +1,23 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 import os
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from app.auth import router as auth_router
+from app.board import router as board_router
+from app.database import initialize_database
 
-app = FastAPI(title="Project Management MVP API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    initialize_database()
+    yield
+
+
+app = FastAPI(title="Project Management MVP API", lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(board_router)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 

@@ -67,27 +67,27 @@ Keep implementation simple and focused on the requirements in the project `AGENT
 
 ## Part 5: Database model proposal and approval
 
-- [ ] Propose a normalized SQLite schema for users, one board per user, fixed board columns, cards, and card ordering.
-- [ ] Include stable IDs, foreign keys, uniqueness constraints, and ordering fields needed for board updates.
-- [ ] Save a machine-readable schema proposal as JSON in `docs/` and explain the design and key tradeoffs in a short Markdown document in `docs/`.
-- [ ] Check the proposal against the frontend board shape and the planned AI update operations.
-- [ ] Ask the user to review and sign off on the schema before implementing database-backed board routes.
+- [x] Propose a normalized SQLite schema for users, one board per user, fixed board columns, cards, and card ordering.
+- [x] Include stable IDs, foreign keys, uniqueness constraints, and ordering fields needed for board updates.
+- [x] Save a machine-readable schema proposal as JSON in `docs/` and explain the design and key tradeoffs in a short Markdown document in `docs/`.
+- [x] Check the proposal against the frontend board shape and the planned AI update operations.
+- [x] Ask the user to review and sign off on the schema before implementing database-backed board routes.
 
 **Tests:** Validate that the JSON parses and matches the documented entities/constraints; review examples for empty board, populated board, reordered cards, and two distinct users.
 
-**Success criteria:** The JSON and documentation agree, support one board per user and fixed columns with editable names, and receive explicit user approval before Part 6.
+**Success criteria:** The JSON and documentation agree, support one board per user and fixed columns with editable names, and receive explicit user approval before Part 6. **Status:** Complete; user approved.
 
 ## Part 6: Persistent backend board API
 
-- [ ] Implement SQLite initialization so the database and required schema are created when absent.
-- [ ] Add authenticated routes to read a user's board and update its columns/cards, including rename, create, edit, delete, and move/reorder operations.
-- [ ] Validate request payloads and return consistent errors for invalid IDs or malformed updates.
-- [ ] Ensure each operation is scoped to the authenticated user and respects the one-board-per-user rule.
-- [ ] Add backend unit and integration coverage for persistence and isolation.
+- [x] Implement SQLite initialization so the database and required schema are created when absent.
+- [x] Add authenticated routes to read a user's board and update its columns/cards, including rename, create, edit, delete, and move/reorder operations.
+- [x] Validate request payloads and return consistent errors for invalid IDs or malformed updates.
+- [x] Ensure each operation is scoped to the authenticated user and respects the one-board-per-user rule.
+- [x] Add backend unit and integration coverage for persistence and isolation.
 
-**Tests:** Unit tests for data access and board operations; API/SQLite integration tests for fresh database creation, CRUD, ordering, invalid input, persistence across app restart, and cross-user isolation; target 80% backend unit coverage where valuable.
+**Tests:** Backend suite: 15 passed with 95% overall measured coverage, including fresh database/schema creation, foreign-key enforcement, board seed-once, column rename, card CRUD, same/cross-column reorder, invalid input/IDs, persistence, and cross-user isolation. Docker HTTP integration passed for auth and mutations; a separate Compose project verified a card edit and order persisted across container restart. Docker image build and Compose config passed.
 
-**Success criteria:** A fresh local database initializes automatically; authenticated clients can read and modify only their own board; data survives application restart; tests cover normal and failure paths.
+**Success criteria:** A fresh local database initializes automatically; authenticated clients can read and modify only their own board; data survives application restart; tests cover normal and failure paths. **Status:** Complete.
 
 ## Part 7: Frontend connected to backend
 

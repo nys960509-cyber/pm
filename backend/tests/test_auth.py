@@ -1,16 +1,6 @@
-import pytest
 from fastapi.testclient import TestClient
 
-from app.auth import SESSION_COOKIE, _sessions
-from app.main import app
-
-
-@pytest.fixture
-def client():
-    _sessions.clear()
-    with TestClient(app) as test_client:
-        yield test_client
-    _sessions.clear()
+from app.auth import SESSION_COOKIE
 
 
 def test_auth_status_requires_a_valid_session(client: TestClient) -> None:
