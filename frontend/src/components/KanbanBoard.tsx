@@ -1,23 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  closestCorners,
+  pointerWithin,
   useSensor,
   useSensors,
-  closestCorners,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
-import { createId, initialData, moveCard, type BoardData } from "@/lib/kanban";
+import {
+  createCard,
+  deleteCard,
+  editCard,
+  getBoard,
+  moveCardRequest,
+  renameColumn,
+} from "@/lib/api";
+import { getCardMoveTarget, type BoardData } from "@/lib/kanban";
+
+const messageFor = (error: unknown) =>
+  error instanceof Error ? error.message : "The request failed. Please try again.";
+
+const boardCollisionDetection: CollisionDetection = (args) => {
+  const pointerHits = pointerWithin(args);
+  if (!pointerHits.length) return closestCorners(args);
+
+  const cardHits = pointerHits.filter((hit) =>
+    args.droppableContainers.find((container) => container.id === hit.id)?.data
+      .current?.sortable
+  );
+  return cardHits.length ? cardHits : pointerHits;
+};
 
 export const KanbanBoard = () => {
-  const [board, setBoard] = useState<BoardData>(() => initialData);
+  const [board, setBoard] = useState<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -25,71 +52,101 @@ export const KanbanBoard = () => {
     })
   );
 
-  const cardsById = useMemo(() => board.cards, [board.cards]);
+  const cardsById = useMemo(() => board?.cards ?? {}, [board]);
+
+  const loadBoard = useCallback(async () => {
+    setIsLoading(true);
+    setError("");
+    try {
+      setBoard(await getBoard());
+    } catch (requestError) {
+      setError(messageFor(requestError));
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBoard();
+  }, [loadBoard]);
+
+  const commit = async (request: () => Promise<BoardData>): Promise<boolean> => {
+    if (isSaving) return false;
+    setIsSaving(true);
+    setError("");
+    try {
+      setBoard(await request());
+      return true;
+    } catch (requestError) {
+      setError(messageFor(requestError));
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handleDragStart = (event: DragStartEvent) => {
+    if (isSaving) return;
     setActiveCardId(event.active.id as string);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
     setActiveCardId(null);
+    if (isSaving || !board || !event.over) return;
 
-    if (!over || active.id === over.id) {
-      return;
-    }
-
-    setBoard((prev) => ({
-      ...prev,
-      columns: moveCard(prev.columns, active.id as string, over.id as string),
-    }));
+    const activeRect = event.active.rect.current.translated;
+    const dropAfter = activeRect
+      ? activeRect.top + activeRect.height / 2 >
+        event.over.rect.top + event.over.rect.height / 2
+      : false;
+    const target = getCardMoveTarget(
+      board.columns,
+      String(event.active.id),
+      String(event.over.id),
+      dropAfter
+    );
+    if (!target) return;
+    void commit(() =>
+      moveCardRequest(String(event.active.id), target.columnId, target.position)
+    );
   };
 
-  const handleRenameColumn = (columnId: string, title: string) => {
-    setBoard((prev) => ({
-      ...prev,
-      columns: prev.columns.map((column) =>
-        column.id === columnId ? { ...column, title } : column
-      ),
-    }));
-  };
+  const handleRenameColumn = (columnId: string, title: string) =>
+    commit(() => renameColumn(columnId, title));
 
-  const handleAddCard = (columnId: string, title: string, details: string) => {
-    const id = createId("card");
-    setBoard((prev) => ({
-      ...prev,
-      cards: {
-        ...prev.cards,
-        [id]: { id, title, details: details || "No details yet." },
-      },
-      columns: prev.columns.map((column) =>
-        column.id === columnId
-          ? { ...column, cardIds: [...column.cardIds, id] }
-          : column
-      ),
-    }));
-  };
+  const handleAddCard = (columnId: string, title: string, details: string) =>
+    commit(() => createCard(columnId, title, details || "No details yet."));
 
-  const handleDeleteCard = (columnId: string, cardId: string) => {
-    setBoard((prev) => {
-      return {
-        ...prev,
-        cards: Object.fromEntries(
-          Object.entries(prev.cards).filter(([id]) => id !== cardId)
-        ),
-        columns: prev.columns.map((column) =>
-          column.id === columnId
-            ? {
-                ...column,
-                cardIds: column.cardIds.filter((id) => id !== cardId),
-              }
-            : column
-        ),
-      };
-    });
-  };
+  const handleEditCard = (cardId: string, title: string, details: string) =>
+    commit(() => editCard(cardId, title, details));
+
+  const handleDeleteCard = (cardId: string) =>
+    commit(() => deleteCard(cardId));
 
   const activeCard = activeCardId ? cardsById[activeCardId] : null;
+
+  if (isLoading) {
+    return (
+      <main className="flex min-h-[60vh] items-center justify-center text-sm text-[var(--gray-text)]" role="status">
+        Loading your board…
+      </main>
+    );
+  }
+
+  if (!board) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-sm text-red-700" role="alert">{error}</p>
+        <button
+          type="button"
+          onClick={() => void loadBoard()}
+          className="rounded-full bg-[var(--secondary-purple)] px-5 py-3 text-sm font-semibold text-white"
+        >
+          Retry loading board
+        </button>
+      </main>
+    );
+  }
 
   return (
     <div className="relative overflow-hidden">
@@ -97,6 +154,15 @@ export const KanbanBoard = () => {
       <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
 
       <main className="relative mx-auto flex min-h-screen max-w-[1500px] flex-col gap-10 px-6 pb-16 pt-12">
+        {error && (
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => setError("")} className="font-semibold underline">
+              Dismiss
+            </button>
+          </div>
+        )}
+        {isSaving && <p className="sr-only" role="status">Saving board…</p>}
         <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/80 p-8 shadow-[var(--shadow)] backdrop-blur">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
@@ -135,7 +201,7 @@ export const KanbanBoard = () => {
 
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCorners}
+          collisionDetection={boardCollisionDetection}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
@@ -147,6 +213,7 @@ export const KanbanBoard = () => {
                 cards={column.cardIds.map((cardId) => board.cards[cardId])}
                 onRename={handleRenameColumn}
                 onAddCard={handleAddCard}
+                onEditCard={handleEditCard}
                 onDeleteCard={handleDeleteCard}
               />
             ))}

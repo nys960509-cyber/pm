@@ -1,4 +1,9 @@
-import { createId, moveCard, type Column } from "@/lib/kanban";
+import {
+  createId,
+  getCardMoveTarget,
+  moveCard,
+  type Column,
+} from "@/lib/kanban";
 
 describe("moveCard", () => {
   const baseColumns: Column[] = [
@@ -44,5 +49,54 @@ describe("moveCard", () => {
   it("returns a stable prefixed identifier", () => {
     const id = createId("card");
     expect(id).toMatch(/^card-[a-z0-9]+$/);
+  });
+});
+
+describe("getCardMoveTarget", () => {
+  const columns: Column[] = [
+    { id: "col-a", title: "A", cardIds: ["card-1", "card-2"] },
+    { id: "col-b", title: "B", cardIds: ["card-3"] },
+  ];
+
+  it("computes same-column reorder position", () => {
+    expect(getCardMoveTarget(columns, "card-2", "card-1")).toEqual({
+      columnId: "col-a",
+      position: 0,
+    });
+  });
+
+  it("computes cross-column insert position", () => {
+    expect(getCardMoveTarget(columns, "card-1", "card-3")).toEqual({
+      columnId: "col-b",
+      position: 0,
+    });
+  });
+
+  it("inserts after the hovered card when dropped in its lower half", () => {
+    expect(getCardMoveTarget(columns, "card-1", "card-3", true)).toEqual({
+      columnId: "col-b",
+      position: 1,
+    });
+    expect(getCardMoveTarget(columns, "card-1", "card-2", true)).toEqual({
+      columnId: "col-a",
+      position: 1,
+    });
+  });
+
+  it("moves to the end when dropped on a column", () => {
+    expect(getCardMoveTarget(columns, "card-1", "col-b")).toEqual({
+      columnId: "col-b",
+      position: 1,
+    });
+    expect(getCardMoveTarget(columns, "card-1", "col-a")).toEqual({
+      columnId: "col-a",
+      position: 1,
+    });
+  });
+
+  it("ignores identical or unknown drag targets", () => {
+    expect(getCardMoveTarget(columns, "card-1", "card-1")).toBeNull();
+    expect(getCardMoveTarget(columns, "missing", "card-1")).toBeNull();
+    expect(getCardMoveTarget(columns, "card-1", "missing")).toBeNull();
   });
 });

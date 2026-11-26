@@ -91,15 +91,15 @@ Keep implementation simple and focused on the requirements in the project `AGENT
 
 ## Part 7: Frontend connected to backend
 
-- [ ] Replace in-memory demo state with backend-loaded board state.
-- [ ] Connect sign-in, sign-out, board read, column rename, and card create/edit/delete/move actions to the API.
-- [ ] Add concise loading, empty, and error states that let a user recover from API failures.
-- [ ] Ensure successful mutations update the UI and persisted board consistently.
-- [ ] Add integration tests for the frontend/API boundary.
+- [x] Replace in-memory demo state with backend-loaded board state.
+- [x] Connect sign-in, sign-out, board read, column rename, and card create/edit/delete/move actions to the API.
+- [x] Add concise loading, empty, and error states that let a user recover from API failures.
+- [x] Ensure successful mutations update the UI and persisted board consistently.
+- [x] Add integration tests for the frontend/API boundary.
 
-**Tests:** Frontend unit tests for API client and state transitions; integration tests with a real test API and SQLite for board load and mutations; Playwright tests for the complete signed-in board workflows and persistence after reload; target 80% unit coverage where valuable.
+**Tests:** Frontend unit suite: 35 passed with 92.19% statements/lines, 86.44% branches, and 88.88% functions; API client request/error cases and board load/mutation UI behavior are covered. ESLint and TypeScript checks passed. Next static production build and Docker image build passed. Playwright against a fresh isolated Docker app with SQLite: 9 passed, including sign-in, invalid credentials, session restore/logout, card create/delete/edit, column rename, moving into Discovery on the selected side of a card, dropping into Review's open column area, and persistence after reload. The isolated test Compose project and volume were removed afterward.
 
-**Success criteria:** Board state comes from SQLite through the API, edits persist after reload, and errors do not silently discard user changes. The primary flows pass against the Docker-served app.
+**Success criteria:** Board state comes from SQLite through the API, edits persist after reload, and errors do not silently discard user changes. The primary flows pass against the Docker-served app. **Status:** Complete.
 
 ## Part 8: OpenRouter connectivity
 

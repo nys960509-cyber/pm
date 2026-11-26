@@ -161,6 +161,47 @@ export const moveCard = (
   });
 };
 
+export type CardMoveTarget = { columnId: string; position: number };
+
+export const getCardMoveTarget = (
+  columns: Column[],
+  activeId: string,
+  overId: string,
+  dropAfter = false
+): CardMoveTarget | null => {
+  if (activeId === overId) {
+    return null;
+  }
+
+  const sourceColumnId = findColumnId(columns, activeId);
+  const targetColumnId = findColumnId(columns, overId);
+  const sourceColumn = columns.find((column) => column.id === sourceColumnId);
+  const targetColumn = columns.find((column) => column.id === targetColumnId);
+  if (!sourceColumn || !targetColumn || !sourceColumn.cardIds.includes(activeId)) {
+    return null;
+  }
+
+  if (isColumnId(columns, overId)) {
+    return {
+      columnId: targetColumn.id,
+      position: targetColumn.cardIds.length - (sourceColumn.id === targetColumn.id ? 1 : 0),
+    };
+  }
+
+  const targetIndex = targetColumn.cardIds.indexOf(overId);
+  if (targetIndex === -1) {
+    return null;
+  }
+  let position = targetIndex + (dropAfter ? 1 : 0);
+  if (
+    sourceColumn.id === targetColumn.id &&
+    sourceColumn.cardIds.indexOf(activeId) < targetIndex
+  ) {
+    position -= 1;
+  }
+  return { columnId: targetColumn.id, position };
+};
+
 export const createId = (prefix: string) => {
   const randomPart = Math.random().toString(36).slice(2, 8);
   const timePart = Date.now().toString(36);

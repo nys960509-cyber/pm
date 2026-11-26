@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { AuthGate } from "@/components/AuthGate";
+import { initialData } from "@/lib/kanban";
 
 const user = { id: "user", username: "user" };
 const response = (status: number, body?: unknown) => ({
@@ -41,6 +42,7 @@ describe("AuthGate", () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(response(401))
       .mockResolvedValueOnce(response(200, user))
+      .mockResolvedValueOnce(response(200, initialData))
       .mockResolvedValueOnce(response(204));
     vi.stubGlobal("fetch", fetchMock);
     render(<AuthGate />);
@@ -57,7 +59,9 @@ describe("AuthGate", () => {
   });
 
   it("restores a valid server session on page load", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(200, user)));
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(response(200, user))
+      .mockResolvedValueOnce(response(200, initialData)));
     render(<AuthGate />);
 
     expect(await screen.findByText("Align roadmap themes")).toBeInTheDocument();
