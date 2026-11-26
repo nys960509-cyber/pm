@@ -99,6 +99,10 @@ Keep implementation simple and focused on the requirements in the project `AGENT
 
 **Tests:** Frontend unit suite: 35 passed with 92.19% statements/lines, 86.44% branches, and 88.88% functions; API client request/error cases and board load/mutation UI behavior are covered. ESLint and TypeScript checks passed. Next static production build and Docker image build passed. Playwright against a fresh isolated Docker app with SQLite: 9 passed, including sign-in, invalid credentials, session restore/logout, card create/delete/edit, column rename, moving into Discovery on the selected side of a card, dropping into Review's open column area, and persistence after reload. The isolated test Compose project and volume were removed afterward.
 
+**Implementation decisions:** Columns stay fixed and only cards are draggable. Drag targeting uses the droppable under the pointer, preferring a card when the pointer overlaps both a card and its column; nearest-corner matching is a fallback when the pointer is outside all droppable areas. Dropping on the upper/lower half of a card inserts before/after it; dropping on open column space appends. Each successful mutation replaces the frontend board with the canonical board returned by the API. Failed saves leave the user's draft in place and show an error; column renames save on Enter or blur rather than on every keystroke.
+
+**Runtime note:** Rebuilt the default local Docker app with the current frontend after the drag fix. The existing `pm-data` SQLite volume was preserved; the isolated test volume was removed.
+
 **Success criteria:** Board state comes from SQLite through the API, edits persist after reload, and errors do not silently discard user changes. The primary flows pass against the Docker-served app. **Status:** Complete.
 
 ## Part 8: OpenRouter connectivity
