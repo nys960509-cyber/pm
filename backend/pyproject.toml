@@ -17,6 +17,7 @@ package = false
 dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",
+    "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]
