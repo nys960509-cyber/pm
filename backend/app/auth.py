@@ -64,6 +64,9 @@ def logout(
 ) -> Response:
     if session_id:
         _sessions.pop(session_id, None)
+        from app.assistant import clear_session_history
+
+        clear_session_history(session_id)
     response.delete_cookie(key=SESSION_COOKIE, path="/", httponly=True, samesite="lax")
     response.status_code = status.HTTP_204_NO_CONTENT
     return response

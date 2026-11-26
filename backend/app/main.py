@@ -5,6 +5,7 @@ import os
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from app.auth import router as auth_router
+from app.assistant import router as assistant_router
 from app.board import router as board_router
 from app.database import initialize_database
 
@@ -17,6 +18,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Project Management MVP API", lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(assistant_router)
 app.include_router(board_router)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

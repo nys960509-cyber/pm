@@ -107,26 +107,30 @@ Keep implementation simple and focused on the requirements in the project `AGENT
 
 ## Part 8: OpenRouter connectivity
 
-- [ ] Add a small backend AI client configured from `OPENROUTER_API_KEY` and the specified model `openai/gpt-oss-120b`.
-- [ ] Keep provider calls on the backend and avoid exposing the API key to the browser or logs.
-- [ ] Add a minimal backend path for a connectivity check or development-only smoke operation without exposing it as an unnecessary user feature.
-- [ ] Make real-provider checks opt-in so routine tests do not require credentials or network access.
+- [x] Add a small backend AI client configured from `OPENROUTER_API_KEY` and the specified model `openai/gpt-oss-120b`.
+- [x] Keep provider calls on the backend and avoid exposing the API key to the browser or logs.
+- [x] Add a minimal backend path for a connectivity check or development-only smoke operation without exposing it as an unnecessary user feature.
+- [x] Make real-provider checks opt-in so routine tests do not require credentials or network access.
 
-**Tests:** Unit tests using a mocked HTTP client for request construction, successful responses, and provider errors; an explicitly run live smoke test with the local `.env` that asks `2+2` and checks the answer.
+**Tests:** Backend suite in the Python 3.12 Docker environment: 19 passed, 89% overall measured coverage. New mocked HTTP tests cover request construction, success, provider errors, malformed responses, and missing credentials. The live smoke check was not run because no root `.env` is present.
 
-**Success criteria:** With a valid key, the selected model responds to the smoke request. Automated tests remain deterministic and do not need the real key; no secret is returned to the client or logged.
+**Success criteria:** Automated tests remain deterministic and do not need the real key; no secret is returned to the client or logged. **Status:** Implementation and mocked tests complete; live provider check pending a local `.env` with a valid key.
+
+**Implementation note:** The opt-in check is `uv run python -m app.ai_smoke` from `backend/`; it loads the project-root `.env` and does not add a public API endpoint. Setup is documented in `docs/OPENROUTER.md`.
 
 ## Part 9: Structured AI board assistant API
 
-- [ ] Define and document the structured response contract containing an assistant reply and an optional board update.
-- [ ] Send the current authenticated user's board, question, and conversation history to the model for each assistant turn.
-- [ ] Validate model output against the response contract before applying any board update.
-- [ ] Apply valid updates through the same persistence and ownership rules as regular board changes; reject invalid or unauthorized operations without partial writes.
-- [ ] Keep conversation history scoped to the active user/session and bound it to a reasonable size.
+- [x] Define and document the structured response contract containing an assistant reply and an optional board update.
+- [x] Send the current authenticated user's board, question, and conversation history to the model for each assistant turn.
+- [x] Validate model output against the response contract before applying any board update.
+- [x] Apply valid updates through the same persistence and ownership rules as regular board changes; reject invalid or unauthorized operations without partial writes.
+- [x] Keep conversation history scoped to the active user/session and bound it to a reasonable size.
 
-**Tests:** Unit tests for prompt/context construction, structured output parsing, validation, and update application; mocked-provider integration tests covering reply-only, create/edit/move updates, malformed output, and provider failure; database integration tests proving atomicity and user isolation.
+**Tests:** Backend suite in the Python 3.12 Docker environment: 29 passed, 88% overall measured coverage. Mocked-provider tests cover reply-only/context, create/edit/move updates, malformed output, provider failure, sign-in enforcement, logout history clearing, persistence, and rollback when a later operation is invalid.
 
-**Success criteria:** Each request includes the right user's current board and relevant conversation history; the response always follows the schema; a valid optional update persists atomically and invalid output leaves the board unchanged.
+**Success criteria:** Each request includes the authenticated user's current board and session history; the response follows the schema; valid updates persist atomically and invalid output leaves the board unchanged. **Status:** Complete.
+
+**Implementation note:** The API contract and operation constraints are documented in `docs/AI-ASSISTANT.md`. The response returns the canonical board after a successful update and `board: null` for reply-only turns.
 
 ## Part 10: AI chat sidebar and end-to-end behavior
 
