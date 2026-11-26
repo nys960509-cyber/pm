@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { initialData } from "../src/lib/kanban";
 
 const signIn = async (page: import("@playwright/test").Page) => {
   await page.getByLabel("Username").fill("user");
@@ -150,4 +151,64 @@ test("moves a card into Review when dropped on its column", async ({ page }) => 
   await expect(targetColumn.getByTestId("card-card-2")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("column-col-review").getByTestId("card-card-2")).toBeVisible();
+});
+
+test("assistant replies to a board question", async ({ page }) => {
+  await page.goto("/");
+  await signIn(page);
+  await page.route("**/api/assistant", (route) =>
+    route.fulfill({ json: { reply: "The board has five columns.", board: null } })
+  );
+
+  const input = page.getByRole("textbox", { name: "Ask the board assistant" });
+  await input.fill("Summarize the board");
+  await input.press("Enter");
+
+  await expect(page.locator('[data-message-role="assistant"]')).toContainText("The board has five columns.");
+  await expect(input).toHaveValue("");
+});
+
+test("assistant board updates appear immediately", async ({ page }) => {
+  await page.goto("/");
+  await signIn(page);
+  const board = structuredClone(initialData);
+  board.cards["card-1"].title = "AI updated roadmap";
+  await page.route("**/api/assistant", (route) =>
+    route.fulfill({ json: { reply: "I updated the roadmap card.", board } })
+  );
+
+  await page.getByRole("textbox", { name: "Ask the board assistant" }).fill("Update the roadmap card");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByTestId("card-card-1").getByText("AI updated roadmap")).toBeVisible();
+  await expect(page.locator('[data-message-role="assistant"]')).toContainText("I updated the roadmap card.");
+});
+
+test("assistant errors keep the draft and offer a dismiss action", async ({ page }) => {
+  await page.goto("/");
+  await signIn(page);
+  await page.route("**/api/assistant", (route) =>
+    route.fulfill({ status: 502, json: { detail: "Assistant unavailable" } })
+  );
+  const input = page.getByRole("textbox", { name: "Ask the board assistant" });
+  await input.fill("Keep this request");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByTestId("assistant-error")).toContainText("Assistant unavailable");
+  await expect(input).toHaveValue("Keep this request");
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByTestId("assistant-error")).toHaveCount(0);
+});
+
+test("chat remains usable at a narrow viewport without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await signIn(page);
+
+  const input = page.getByRole("textbox", { name: "Ask the board assistant" });
+  await input.scrollIntoViewIfNeeded();
+  await expect(input).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await input.fill("Question");
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
 });

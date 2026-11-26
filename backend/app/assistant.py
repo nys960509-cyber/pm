@@ -1,11 +1,12 @@
 """Authenticated, session-scoped AI board assistant API."""
 
 import json
+import logging
 from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from app.ai_client import OpenRouterClient, OpenRouterError
 from app.auth import SESSION_COOKIE, User, get_current_user
@@ -23,6 +24,7 @@ router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 MAX_HISTORY_MESSAGES = 12
 MAX_OPERATIONS = 10
 _histories: dict[str, list[dict[str, str]]] = {}
+_logger = logging.getLogger(__name__)
 
 
 class StrictModel(BaseModel):
@@ -93,27 +95,36 @@ class AssistantResponse(StrictModel):
     board: dict | None
 
 
+class HistoryResponse(StrictModel):
+    messages: list[dict[str, str]]
+
+
 def clear_session_history(session_id: str) -> None:
     _histories.pop(session_id, None)
 
 
+@router.get("/history", response_model=HistoryResponse)
+def assistant_history(
+    user: User = Depends(get_current_user),
+    session_id: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
+) -> HistoryResponse:
+    if not session_id:
+        raise HTTPException(status_code=401, detail="Not signed in")
+    return HistoryResponse(messages=_histories.get(session_id, []))
+
+
 def build_prompt(board: dict, history: list[dict[str, str]], message: str) -> str:
     """Build bounded, explicit context for one assistant turn."""
-    contract = {
-        "reply": "string",
-        "boardUpdate": None,
-        "or": {
-            "operations": [
-                {"type": "create", "columnId": "existing column id", "title": "...", "details": "..."},
-                {"type": "edit", "cardId": "existing card id", "title": "optional", "details": "optional"},
-                {"type": "move", "cardId": "existing card id", "columnId": "existing column id", "position": 0},
-            ]
-        },
-    }
     return (
         "You are a project board assistant. Use only the provided board IDs. "
-        "Return one JSON object matching this contract exactly; do not use markdown. "
-        f"Contract: {json.dumps(contract)}\n"
+        "Return exactly one JSON object and no other fields. Do not use markdown. "
+        'The response shape is {"reply":"non-empty assistant text","boardUpdate":null}. '
+        "The boardUpdate field may be omitted or null when no board change is needed. "
+        'When changing the board, boardUpdate must be {"operations":[...]}. '
+        "Use 1 to 10 operations. A create operation has type=create, columnId, title, and optional details. "
+        "An edit operation has type=edit, cardId, and at least one of title or details. "
+        "A move operation has type=move, cardId, columnId, and a zero-based position. "
+        'Example update: {"reply":"I moved the card.","boardUpdate":{"operations":[{"type":"move","cardId":"card-1","columnId":"col-review","position":0}]}}\n'
         f"Current board: {json.dumps(board, ensure_ascii=False)}\n"
         f"Recent conversation: {json.dumps(history, ensure_ascii=False)}\n"
         f"User message: {message}"
@@ -198,13 +209,27 @@ async def assistant_turn(
     try:
         raw = await client.complete(build_prompt(board, history, request.message), json_mode=True)
     except OpenRouterError as exc:
+        if "not configured" in str(exc):
+            raise HTTPException(
+                status_code=503,
+                detail="AI is not configured. Set OPENROUTER_API_KEY in the project-root .env and restart the app.",
+            ) from exc
         raise HTTPException(status_code=502, detail="AI provider request failed") from exc
     finally:
         await client.close()
     try:
         result = AssistantResult.model_validate_json(raw)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail="AI provider returned an invalid response") from exc
+    except ValidationError as exc:
+        issues = exc.errors(include_input=False, include_context=False, include_url=False)
+        summary = "; ".join(
+            f"{'.'.join(str(part) for part in issue['loc'])}: {issue['msg']}"
+            for issue in issues[:4]
+        )
+        _logger.warning("OpenRouter response failed schema validation: %s", summary)
+        raise HTTPException(
+            status_code=502,
+            detail=f"AI provider returned an invalid response ({summary}). Please try again.",
+        ) from exc
 
     updated_board = None
     if result.boardUpdate is not None:

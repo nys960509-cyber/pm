@@ -53,6 +53,14 @@ def test_reply_only_turn_includes_board_and_bounded_session_history(client, monk
     next_prompt = FakeOpenRouter.prompts[1][0]
     assert "The board has five columns." in next_prompt
     assert "Summarize the board" in next_prompt
+    assert client.get("/api/assistant/history").json() == {
+        "messages": [
+            {"role": "user", "content": "Summarize the board"},
+            {"role": "assistant", "content": "The board has five columns."},
+            {"role": "user", "content": "What did I ask?"},
+            {"role": "assistant", "content": "Here is the follow-up."},
+        ]
+    }
 
 
 def test_applies_create_edit_and_move_operations(client, monkeypatch):
@@ -125,6 +133,8 @@ def test_rejects_malformed_or_out_of_contract_model_output(client, monkeypatch, 
     response = client.post("/api/assistant", json={"message": "Hello"})
 
     assert response.status_code == 502
+    assert "invalid response" in response.json()["detail"]
+    assert "input_value" not in response.json()["detail"]
 
 
 def test_provider_failure_is_sanitized(client, monkeypatch):
@@ -139,6 +149,16 @@ def test_provider_failure_is_sanitized(client, monkeypatch):
     assert "secret" not in response.text
 
 
+def test_missing_provider_key_returns_actionable_error(client, monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    sign_in(client)
+
+    response = client.post("/api/assistant", json={"message": "Hello"})
+
+    assert response.status_code == 503
+    assert "Set OPENROUTER_API_KEY in the project-root .env" in response.json()["detail"]
+
+
 def test_assistant_requires_sign_in(client, monkeypatch):
     configure_provider(monkeypatch, json.dumps({"reply": "should not run"}))
 
@@ -146,6 +166,16 @@ def test_assistant_requires_sign_in(client, monkeypatch):
 
     assert response.status_code == 401
     assert FakeOpenRouter.prompts == []
+
+
+def test_prompt_describes_real_response_shape_without_a_literal_or_field():
+    prompt = assistant.build_prompt(
+        {"columns": [], "cards": {}}, [], "Say hello without changing the board"
+    )
+
+    assert '"boardUpdate":null' in prompt
+    assert '"operations"' in prompt
+    assert '"or":' not in prompt
 
 
 def test_history_is_cleared_when_session_ends(client, monkeypatch):

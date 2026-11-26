@@ -112,9 +112,9 @@ Keep implementation simple and focused on the requirements in the project `AGENT
 - [x] Add a minimal backend path for a connectivity check or development-only smoke operation without exposing it as an unnecessary user feature.
 - [x] Make real-provider checks opt-in so routine tests do not require credentials or network access.
 
-**Tests:** Backend suite in the Python 3.12 Docker environment: 19 passed, 89% overall measured coverage. New mocked HTTP tests cover request construction, success, provider errors, malformed responses, and missing credentials. The live smoke check was not run because no root `.env` is present.
+**Tests:** Backend suite in the Python 3.12 Docker environment: 19 passed, 89% overall measured coverage. New mocked HTTP tests cover request construction, success, provider errors, malformed responses, and missing credentials. After the key was added to the root `.env`, `docker compose exec -T app python -m app.ai_smoke` passed with `2 + 2 = 4`.
 
-**Success criteria:** Automated tests remain deterministic and do not need the real key; no secret is returned to the client or logged. **Status:** Implementation and mocked tests complete; live provider check pending a local `.env` with a valid key.
+**Success criteria:** Automated tests remain deterministic and do not need the real key; no secret is returned to the client or logged. **Status:** Complete.
 
 **Implementation note:** The opt-in check is `uv run python -m app.ai_smoke` from `backend/`; it loads the project-root `.env` and does not add a public API endpoint. Setup is documented in `docs/OPENROUTER.md`.
 
@@ -134,15 +134,17 @@ Keep implementation simple and focused on the requirements in the project `AGENT
 
 ## Part 10: AI chat sidebar and end-to-end behavior
 
-- [ ] Add a sidebar chat widget that fits the existing board visual language and works at desktop and narrow viewport sizes.
-- [ ] Support sending messages, rendering assistant replies, and showing a useful in-progress or error state.
-- [ ] Render conversation history for the active session and allow the user to continue the conversation.
-- [ ] Apply board changes returned by the backend and refresh the visible board automatically.
-- [ ] Make AI-applied changes clear in the chat and board without adding unrequested settings or workflow steps.
+- [x] Add a sidebar chat widget that fits the existing board visual language and works at desktop and narrow viewport sizes.
+- [x] Support sending messages, rendering assistant replies, and showing a useful in-progress or error state.
+- [x] Render conversation history for the active session and allow the user to continue the conversation.
+- [x] Apply board changes returned by the backend and refresh the visible board automatically.
+- [x] Make AI-applied changes clear in the chat and board without adding unrequested settings or workflow steps.
 
-**Tests:** Frontend unit tests for chat rendering and response handling; frontend/API integration tests for messages and board refresh; end-to-end tests for reply-only and AI-updated board journeys, including failed requests; verify responsive layout and keyboard-accessible chat controls; target 80% unit coverage where valuable.
+**Tests:** Frontend unit suite: 41 passed, 92.91% statements/lines, 87.79% branches, and 90.16% functions. ESLint, TypeScript, and Next static production build passed. Docker-served Playwright suite: 13 passed, covering reply-only chat, AI board refresh, failed request recovery, keyboard send, and narrow viewport layout alongside existing sign-in and board journeys. Backend suite: 29 passed at 88% overall measured coverage, including session history access. The temporary Docker test volume was removed after testing.
 
-**Success criteria:** A signed-in user can chat with the assistant, see responses, and observe valid card creation/edit/move changes on the board without reloading. The complete Docker-based suite passes with real provider access tested separately.
+**Success criteria:** A signed-in user can chat with the assistant, see responses, and observe valid card creation/edit/move changes on the board without reloading. The Docker-based app and test suite pass; the OpenRouter connectivity smoke test passed separately in Part 8. **Status:** Complete.
+
+**Implementation note:** The sidebar restores messages through the authenticated `GET /api/assistant/history` endpoint. It uses the board returned by a successful assistant update as canonical state. The columns retain a five-stage drag surface while cards wrap their actions within narrower desktop layouts.
 
 ## Approval gates
 

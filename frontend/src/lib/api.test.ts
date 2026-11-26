@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createCard, deleteCard, editCard, getBoard, moveCardRequest, renameColumn } from "@/lib/api";
+import { createCard, deleteCard, editCard, getAssistantHistory, getBoard, moveCardRequest, renameColumn, sendAssistantMessage } from "@/lib/api";
 import { initialData } from "@/lib/kanban";
 
 const jsonResponse = (body: unknown, status = 200) =>
@@ -14,6 +14,28 @@ describe("board API client", () => {
 
     await expect(getBoard()).resolves.toEqual(initialData);
     expect(fetchMock).toHaveBeenCalledWith("/api/board", expect.objectContaining({ credentials: "same-origin" }));
+  });
+
+  it("loads session conversation history", async () => {
+    const history = { messages: [{ role: "user", content: "Hello" }] };
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(history));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAssistantHistory()).resolves.toEqual(history);
+    expect(fetchMock).toHaveBeenCalledWith("/api/assistant/history", expect.objectContaining({ credentials: "same-origin" }));
+  });
+
+  it("posts assistant messages with the session cookie", async () => {
+    const result = { reply: "Done", board: initialData };
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(result));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(sendAssistantMessage("Move this card")).resolves.toEqual(result);
+    expect(fetchMock).toHaveBeenCalledWith("/api/assistant", expect.objectContaining({
+      method: "POST",
+      credentials: "same-origin",
+      body: JSON.stringify({ message: "Move this card" }),
+    }));
   });
 
   it.each([

@@ -1,16 +1,18 @@
 # Frontend
 
-This directory contains the Next.js Kanban Studio frontend. The board still uses in-memory sample data, while the root page checks the FastAPI session before rendering it. Sign-in and sign-out call the backend auth endpoints.
+This directory contains the Next.js Kanban Studio frontend. The board loads and saves through the FastAPI API, while the root page checks the server session before rendering it. Sign-in and sign-out call the backend auth endpoints. Signed-in users also get a chat sidebar connected to the session-scoped assistant API.
 
 ## Current structure
 
 - `src/app/page.tsx` renders the Kanban board at `/`.
 - `src/app/layout.tsx` defines the root HTML layout, page metadata, and Manrope/Space Grotesk font variables.
 - `src/app/globals.css` contains the global styles and theme variables.
-- `src/components/KanbanBoard.tsx` owns the demo board state, column rename, card creation/deletion, and drag-and-drop coordination.
+- `src/components/KanbanBoard.tsx` owns the API-loaded board state, column rename, card CRUD, drag-and-drop coordination, and assistant board refresh.
+- `src/components/AssistantChat.tsx` loads the active session conversation, sends messages, and renders assistant replies, loading, and error states.
 - `src/components/AuthGate.tsx` checks `/api/auth/me`, renders the sign-in form while signed out, and calls the backend login/logout endpoints.
 - `src/components/KanbanColumn.tsx`, `KanbanCard.tsx`, `KanbanCardPreview.tsx`, and `NewCardForm.tsx` render the board and its current interactions. Drag-and-drop uses `@dnd-kit`.
-- `src/lib/kanban.ts` defines the `Card`, `Column`, and `BoardData` types, sample board data, card movement logic, and ID generation.
+- `src/lib/kanban.ts` defines the `Card`, `Column`, and `BoardData` types, sample board data for tests, card movement logic, and ID generation.
+- `src/lib/api.ts` contains the same-origin authenticated board, auth, and assistant API client calls.
 - `src/**/*.test.ts(x)` contains Vitest unit/component tests. `src/test/setup.ts` configures the test environment.
 - `tests/kanban.spec.ts` contains Playwright browser tests. `playwright.config.ts` starts the Next.js development server for those tests.
 - `next.config.ts` enables static export. `npm run build` writes the deployable site to `out/`.

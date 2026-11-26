@@ -29,6 +29,9 @@ const send = (method: string, body?: unknown): RequestInit => ({
   ...(body === undefined ? {} : { body: JSON.stringify(body) }),
 });
 
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+export type AssistantResponse = { reply: string; board: BoardData | null };
+
 export const getBoard = () =>
   request<BoardData>("/api/board", { cache: "no-store" });
 
@@ -64,3 +67,9 @@ export const moveCardRequest = (
     `/api/board/cards/${encodeURIComponent(cardId)}/position`,
     send("PUT", { column_id: columnId, position })
   );
+
+export const getAssistantHistory = () =>
+  request<{ messages: ChatMessage[] }>("/api/assistant/history", { cache: "no-store" });
+
+export const sendAssistantMessage = (message: string) =>
+  request<AssistantResponse>("/api/assistant", send("POST", { message }));

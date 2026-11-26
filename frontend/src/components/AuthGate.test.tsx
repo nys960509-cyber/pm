@@ -43,6 +43,7 @@ describe("AuthGate", () => {
       .mockResolvedValueOnce(response(401))
       .mockResolvedValueOnce(response(200, user))
       .mockResolvedValueOnce(response(200, initialData))
+      .mockResolvedValueOnce(response(200, { messages: [] }))
       .mockResolvedValueOnce(response(204));
     vi.stubGlobal("fetch", fetchMock);
     render(<AuthGate />);
@@ -61,7 +62,8 @@ describe("AuthGate", () => {
   it("restores a valid server session on page load", async () => {
     vi.stubGlobal("fetch", vi.fn()
       .mockResolvedValueOnce(response(200, user))
-      .mockResolvedValueOnce(response(200, initialData)));
+      .mockResolvedValueOnce(response(200, initialData))
+      .mockResolvedValueOnce(response(200, { messages: [] })));
     render(<AuthGate />);
 
     expect(await screen.findByText("Align roadmap themes")).toBeInTheDocument();

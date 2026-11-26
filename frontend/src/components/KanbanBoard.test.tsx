@@ -11,6 +11,8 @@ const api = vi.hoisted(() => ({
   editCard: vi.fn(),
   deleteCard: vi.fn(),
   moveCardRequest: vi.fn(),
+  getAssistantHistory: vi.fn(),
+  sendAssistantMessage: vi.fn(),
 }));
 
 vi.mock("@/lib/api", () => ({
@@ -20,6 +22,8 @@ vi.mock("@/lib/api", () => ({
   editCard: (...args: unknown[]) => api.editCard(...args),
   deleteCard: (...args: unknown[]) => api.deleteCard(...args),
   moveCardRequest: (...args: unknown[]) => api.moveCardRequest(...args),
+  getAssistantHistory: (...args: unknown[]) => api.getAssistantHistory(...args),
+  sendAssistantMessage: (...args: unknown[]) => api.sendAssistantMessage(...args),
 }));
 
 import { KanbanBoard } from "@/components/KanbanBoard";
@@ -52,6 +56,8 @@ describe("KanbanBoard", () => {
       return structuredClone(api.board);
     });
     api.moveCardRequest.mockReset();
+    api.getAssistantHistory.mockReset().mockResolvedValue({ messages: [] });
+    api.sendAssistantMessage.mockReset().mockResolvedValue({ reply: "I can help with the board.", board: null });
   });
 
   it("loads and renders the board returned by the API", async () => {
@@ -116,5 +122,23 @@ describe("KanbanBoard", () => {
     await userEvent.click(within(column).getByRole("button", { name: /add card/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Save failed");
     expect(title).toHaveValue("Keep this draft");
+  });
+
+  it("sends chat messages and replaces the board with the returned update", async () => {
+    const updatedBoard = cloneBoard();
+    updatedBoard.cards["card-1"].title = "AI updated roadmap";
+    api.sendAssistantMessage.mockResolvedValueOnce({
+      reply: "I updated the roadmap card.",
+      board: updatedBoard,
+    });
+    render(<KanbanBoard />);
+
+    const message = await screen.findByRole("textbox", { name: "Ask the board assistant" });
+    await userEvent.type(message, "Rename the roadmap card");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(api.sendAssistantMessage).toHaveBeenCalledWith("Rename the roadmap card");
+    expect(await screen.findByText("I updated the roadmap card.")).toBeInTheDocument();
+    expect(await screen.findByText("AI updated roadmap")).toBeInTheDocument();
   });
 });

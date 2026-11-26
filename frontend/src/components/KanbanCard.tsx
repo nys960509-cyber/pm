@@ -33,7 +33,7 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
       ref={setNodeRef}
       style={style}
       className={clsx(
-        "rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_12px_24px_rgba(3,33,71,0.08)]",
+        "min-w-0 rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_12px_24px_rgba(3,33,71,0.08)]",
         "transition-all duration-150",
         isDragging && "opacity-60 shadow-[0_18px_32px_rgba(3,33,71,0.16)]"
       )}
@@ -41,7 +41,7 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
       {...listeners}
       data-testid={`card-${card.id}`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         {isEditing ? (
           <form className="w-full space-y-3" onSubmit={handleSubmit} onPointerDown={(event) => event.stopPropagation()}>
             <input
@@ -77,15 +77,15 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
           </form>
         ) : (
           <>
-            <div>
-              <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
+            <div className="min-w-0 flex-1">
+              <h4 className="break-words font-display text-base font-semibold text-[var(--navy-dark)]">
                 {card.title}
               </h4>
-              <p className="mt-2 text-sm leading-6 text-[var(--gray-text)]">
+              <p className="mt-2 break-words text-sm leading-6 text-[var(--gray-text)]">
                 {card.details}
               </p>
             </div>
-            <div className="flex shrink-0 items-start gap-1">
+            <div className="flex shrink-0 items-start gap-1 self-end">
               <button
                 type="button"
                 onClick={() => {
