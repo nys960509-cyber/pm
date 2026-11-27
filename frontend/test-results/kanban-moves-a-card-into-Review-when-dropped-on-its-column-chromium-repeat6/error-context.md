@@ -1,0 +1,324 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - alert [ref=e2]
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: Signed in as user
+      - button "Log out" [ref=e6]
+    - main [ref=e8]:
+      - generic [ref=e9]:
+        - generic [ref=e10]:
+          - generic [ref=e11]:
+            - paragraph [ref=e12]: Single Board Kanban
+            - heading "Kanban Studio" [level=1] [ref=e13]
+            - paragraph [ref=e14]: Keep momentum visible. Rename columns, drag cards between stages, and capture quick notes without getting buried in settings.
+          - generic [ref=e15]:
+            - paragraph [ref=e16]: Focus
+            - paragraph [ref=e17]: One board. Five columns. Zero clutter.
+        - generic [ref=e18]:
+          - generic [ref=e19]: Backlog
+          - generic [ref=e21]: Discovery
+          - generic [ref=e23]: In Progress
+          - generic [ref=e25]: Review
+          - generic [ref=e27]: Done
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - generic [ref=e32]:
+              - generic [ref=e34]:
+                - generic [ref=e37]: 22 cards
+                - textbox "Column title" [ref=e38]: Backlog
+              - generic [ref=e39]:
+                - article [ref=e40]:
+                  - generic [ref=e41]:
+                    - button "Move Align roadmap themes" [ref=e42]
+                    - generic [ref=e44]:
+                      - heading "Align roadmap themes" [level=4] [ref=e45]
+                      - paragraph [ref=e46]: Draft quarterly themes with impact statements and metrics.
+                    - generic [ref=e47]:
+                      - button "Edit Align roadmap themes" [ref=e48]: Edit
+                      - button "Delete Align roadmap themes" [ref=e49]: Remove
+                - article [ref=e50]:
+                  - generic [ref=e51]:
+                    - button "Move Keys A 1795679078980" [ref=e52]
+                    - generic [ref=e54]:
+                      - heading "Keys A 1795679078980" [level=4] [ref=e55]
+                      - paragraph [ref=e56]: No details yet.
+                    - generic [ref=e57]:
+                      - button "Edit Keys A 1795679078980" [ref=e58]: Edit
+                      - button "Delete Keys A 1795679078980" [ref=e59]: Remove
+                - article [ref=e60]:
+                  - generic [ref=e61]:
+                    - button "Move Keys A 1795679080270" [ref=e62]
+                    - generic [ref=e64]:
+                      - heading "Keys A 1795679080270" [level=4] [ref=e65]
+                      - paragraph [ref=e66]: No details yet.
+                    - generic [ref=e67]:
+                      - button "Edit Keys A 1795679080270" [ref=e68]: Edit
+                      - button "Delete Keys A 1795679080270" [ref=e69]: Remove
+                - article [ref=e70]:
+                  - generic [ref=e71]:
+                    - button "Move Keys A 1795679080283" [ref=e72]
+                    - generic [ref=e74]:
+                      - heading "Keys A 1795679080283" [level=4] [ref=e75]
+                      - paragraph [ref=e76]: No details yet.
+                    - generic [ref=e77]:
+                      - button "Edit Keys A 1795679080283" [ref=e78]: Edit
+                      - button "Delete Keys A 1795679080283" [ref=e79]: Remove
+                - article [ref=e80]:
+                  - generic [ref=e81]:
+                    - button "Move Keys A 1795679080451" [ref=e82]
+                    - generic [ref=e84]:
+                      - heading "Keys A 1795679080451" [level=4] [ref=e85]
+                      - paragraph [ref=e86]: No details yet.
+                    - generic [ref=e87]:
+                      - button "Edit Keys A 1795679080451" [ref=e88]: Edit
+                      - button "Delete Keys A 1795679080451" [ref=e89]: Remove
+                - article [ref=e90]:
+                  - generic [ref=e91]:
+                    - button "Move Keys A 1795679080724" [ref=e92]
+                    - generic [ref=e94]:
+                      - heading "Keys A 1795679080724" [level=4] [ref=e95]
+                      - paragraph [ref=e96]: No details yet.
+                    - generic [ref=e97]:
+                      - button "Edit Keys A 1795679080724" [ref=e98]: Edit
+                      - button "Delete Keys A 1795679080724" [ref=e99]: Remove
+                - article [ref=e100]:
+                  - generic [ref=e101]:
+                    - button "Move Keys B 1795679078980" [ref=e102]
+                    - generic [ref=e104]:
+                      - heading "Keys B 1795679078980" [level=4] [ref=e105]
+                      - paragraph [ref=e106]: No details yet.
+                    - generic [ref=e107]:
+                      - button "Edit Keys B 1795679078980" [ref=e108]: Edit
+                      - button "Delete Keys B 1795679078980" [ref=e109]: Remove
+                - article [ref=e110]:
+                  - generic [ref=e111]:
+                    - button "Move Keys B 1795679080270" [ref=e112]
+                    - generic [ref=e114]:
+                      - heading "Keys B 1795679080270" [level=4] [ref=e115]
+                      - paragraph [ref=e116]: No details yet.
+                    - generic [ref=e117]:
+                      - button "Edit Keys B 1795679080270" [ref=e118]: Edit
+                      - button "Delete Keys B 1795679080270" [ref=e119]: Remove
+                - article [ref=e120]:
+                  - generic [ref=e121]:
+                    - button "Move Keys B 1795679080283" [ref=e122]
+                    - generic [ref=e124]:
+                      - heading "Keys B 1795679080283" [level=4] [ref=e125]
+                      - paragraph [ref=e126]: No details yet.
+                    - generic [ref=e127]:
+                      - button "Edit Keys B 1795679080283" [ref=e128]: Edit
+                      - button "Delete Keys B 1795679080283" [ref=e129]: Remove
+                - article [ref=e130]:
+                  - generic [ref=e131]:
+                    - button "Move Keys B 1795679080724" [ref=e132]
+                    - generic [ref=e134]:
+                      - heading "Keys B 1795679080724" [level=4] [ref=e135]
+                      - paragraph [ref=e136]: No details yet.
+                    - generic [ref=e137]:
+                      - button "Edit Keys B 1795679080724" [ref=e138]: Edit
+                      - button "Delete Keys B 1795679080724" [ref=e139]: Remove
+                - article [ref=e140]:
+                  - generic [ref=e141]:
+                    - button "Move Keys B 1795679080451" [ref=e142]
+                    - generic [ref=e144]:
+                      - heading "Keys B 1795679080451" [level=4] [ref=e145]
+                      - paragraph [ref=e146]: No details yet.
+                    - generic [ref=e147]:
+                      - button "Edit Keys B 1795679080451" [ref=e148]: Edit
+                      - button "Delete Keys B 1795679080451" [ref=e149]: Remove
+                - article [ref=e150]:
+                  - generic [ref=e151]:
+                    - button "Move Touch A 1795679096184" [ref=e152]
+                    - generic [ref=e154]:
+                      - heading "Touch A 1795679096184" [level=4] [ref=e155]
+                      - paragraph [ref=e156]: No details yet.
+                    - generic [ref=e157]:
+                      - button "Edit Touch A 1795679096184" [ref=e158]: Edit
+                      - button "Delete Touch A 1795679096184" [ref=e159]: Remove
+                - article [ref=e160]:
+                  - generic [ref=e161]:
+                    - button "Move Touch A 1795679096911" [ref=e162]
+                    - generic [ref=e164]:
+                      - heading "Touch A 1795679096911" [level=4] [ref=e165]
+                      - paragraph [ref=e166]: No details yet.
+                    - generic [ref=e167]:
+                      - button "Edit Touch A 1795679096911" [ref=e168]: Edit
+                      - button "Delete Touch A 1795679096911" [ref=e169]: Remove
+                - article [ref=e170]:
+                  - generic [ref=e171]:
+                    - button "Move Touch A 1795679097507" [ref=e172]
+                    - generic [ref=e174]:
+                      - heading "Touch A 1795679097507" [level=4] [ref=e175]
+                      - paragraph [ref=e176]: No details yet.
+                    - generic [ref=e177]:
+                      - button "Edit Touch A 1795679097507" [ref=e178]: Edit
+                      - button "Delete Touch A 1795679097507" [ref=e179]: Remove
+                - article [ref=e180]:
+                  - generic [ref=e181]:
+                    - button "Move Touch A 1795679097317" [ref=e182]
+                    - generic [ref=e184]:
+                      - heading "Touch A 1795679097317" [level=4] [ref=e185]
+                      - paragraph [ref=e186]: No details yet.
+                    - generic [ref=e187]:
+                      - button "Edit Touch A 1795679097317" [ref=e188]: Edit
+                      - button "Delete Touch A 1795679097317" [ref=e189]: Remove
+                - article [ref=e190]:
+                  - generic [ref=e191]:
+                    - button "Move Touch A 1795679096711" [ref=e192]
+                    - generic [ref=e194]:
+                      - heading "Touch A 1795679096711" [level=4] [ref=e195]
+                      - paragraph [ref=e196]: No details yet.
+                    - generic [ref=e197]:
+                      - button "Edit Touch A 1795679096711" [ref=e198]: Edit
+                      - button "Delete Touch A 1795679096711" [ref=e199]: Remove
+                - article [ref=e200]:
+                  - generic [ref=e201]:
+                    - button "Move Touch B 1795679096184" [ref=e202]
+                    - generic [ref=e204]:
+                      - heading "Touch B 1795679096184" [level=4] [ref=e205]
+                      - paragraph [ref=e206]: No details yet.
+                    - generic [ref=e207]:
+                      - button "Edit Touch B 1795679096184" [ref=e208]: Edit
+                      - button "Delete Touch B 1795679096184" [ref=e209]: Remove
+                - article [ref=e210]:
+                  - generic [ref=e211]:
+                    - button "Move Touch B 1795679096911" [ref=e212]
+                    - generic [ref=e214]:
+                      - heading "Touch B 1795679096911" [level=4] [ref=e215]
+                      - paragraph [ref=e216]: No details yet.
+                    - generic [ref=e217]:
+                      - button "Edit Touch B 1795679096911" [ref=e218]: Edit
+                      - button "Delete Touch B 1795679096911" [ref=e219]: Remove
+                - article [ref=e220]:
+                  - generic [ref=e221]:
+                    - button "Move Touch B 1795679097317" [ref=e222]
+                    - generic [ref=e224]:
+                      - heading "Touch B 1795679097317" [level=4] [ref=e225]
+                      - paragraph [ref=e226]: No details yet.
+                    - generic [ref=e227]:
+                      - button "Edit Touch B 1795679097317" [ref=e228]: Edit
+                      - button "Delete Touch B 1795679097317" [ref=e229]: Remove
+                - article [ref=e230]:
+                  - generic [ref=e231]:
+                    - button "Move Touch B 1795679097507" [ref=e232]
+                    - generic [ref=e234]:
+                      - heading "Touch B 1795679097507" [level=4] [ref=e235]
+                      - paragraph [ref=e236]: No details yet.
+                    - generic [ref=e237]:
+                      - button "Edit Touch B 1795679097507" [ref=e238]: Edit
+                      - button "Delete Touch B 1795679097507" [ref=e239]: Remove
+                - article [ref=e240]:
+                  - generic [ref=e241]:
+                    - button "Move Touch B 1795679096711" [ref=e242]
+                    - generic [ref=e244]:
+                      - heading "Touch B 1795679096711" [level=4] [ref=e245]
+                      - paragraph [ref=e246]: No details yet.
+                    - generic [ref=e247]:
+                      - button "Edit Touch B 1795679096711" [ref=e248]: Edit
+                      - button "Delete Touch B 1795679096711" [ref=e249]: Remove
+                - article [ref=e250]:
+                  - generic [ref=e251]:
+                    - button "Move Gather customer signals" [ref=e252]
+                    - generic [ref=e254]:
+                      - heading "Gather customer signals" [level=4] [ref=e255]
+                      - paragraph [ref=e256]: Review support tags, sales notes, and churn feedback.
+                    - generic [ref=e257]:
+                      - button "Edit Gather customer signals" [ref=e258]: Edit
+                      - button "Delete Gather customer signals" [ref=e259]: Remove
+              - button "Add a card" [ref=e261]
+            - generic [ref=e262]:
+              - generic [ref=e264]:
+                - generic [ref=e267]: 1 cards
+                - textbox "Column title" [ref=e268]: Discovery
+              - article [ref=e270]:
+                - generic [ref=e271]:
+                  - button "Move Prototype analytics view" [ref=e272]
+                  - generic [ref=e274]:
+                    - heading "Prototype analytics view" [level=4] [ref=e275]
+                    - paragraph [ref=e276]: Sketch initial dashboard layout and key drill-downs.
+                  - generic [ref=e277]:
+                    - button "Edit Prototype analytics view" [ref=e278]: Edit
+                    - button "Delete Prototype analytics view" [ref=e279]: Remove
+              - button "Add a card" [ref=e281]
+            - generic [ref=e282]:
+              - generic [ref=e284]:
+                - generic [ref=e287]: 2 cards
+                - textbox "Column title" [ref=e288]: In Progress
+              - generic [ref=e289]:
+                - article [ref=e290]:
+                  - generic [ref=e291]:
+                    - button "Move Refine status language" [ref=e292]
+                    - generic [ref=e294]:
+                      - heading "Refine status language" [level=4] [ref=e295]
+                      - paragraph [ref=e296]: Standardize column labels and tone across the board.
+                    - generic [ref=e297]:
+                      - button "Edit Refine status language" [ref=e298]: Edit
+                      - button "Delete Refine status language" [ref=e299]: Remove
+                - article [ref=e300]:
+                  - generic [ref=e301]:
+                    - button "Move Design card layout" [ref=e302]
+                    - generic [ref=e304]:
+                      - heading "Design card layout" [level=4] [ref=e305]
+                      - paragraph [ref=e306]: Add hierarchy and spacing for scanning dense lists.
+                    - generic [ref=e307]:
+                      - button "Edit Design card layout" [ref=e308]: Edit
+                      - button "Delete Design card layout" [ref=e309]: Remove
+              - button "Add a card" [ref=e311]
+            - generic [ref=e312]:
+              - generic [ref=e314]:
+                - generic [ref=e317]: 1 cards
+                - textbox "Column title" [ref=e318]: Review
+              - article [ref=e320]:
+                - generic [ref=e321]:
+                  - button "Move QA micro-interactions" [ref=e322]
+                  - generic [ref=e324]:
+                    - heading "QA micro-interactions" [level=4] [ref=e325]
+                    - paragraph [ref=e326]: Verify hover, focus, and loading states.
+                  - generic [ref=e327]:
+                    - button "Edit QA micro-interactions" [ref=e328]: Edit
+                    - button "Delete QA micro-interactions" [ref=e329]: Remove
+              - button "Add a card" [ref=e331]
+            - generic [ref=e332]:
+              - generic [ref=e334]:
+                - generic [ref=e337]: 2 cards
+                - textbox "Column title" [ref=e338]: Done
+              - generic [ref=e339]:
+                - article [ref=e340]:
+                  - generic [ref=e341]:
+                    - button "Move Ship marketing page" [ref=e342]
+                    - generic [ref=e344]:
+                      - heading "Ship marketing page" [level=4] [ref=e345]
+                      - paragraph [ref=e346]: Final copy approved and asset pack delivered.
+                    - generic [ref=e347]:
+                      - button "Edit Ship marketing page" [ref=e348]: Edit
+                      - button "Delete Ship marketing page" [ref=e349]: Remove
+                - article [ref=e350]:
+                  - generic [ref=e351]:
+                    - button "Move Close onboarding sprint" [ref=e352]
+                    - generic [ref=e354]:
+                      - heading "Close onboarding sprint" [level=4] [ref=e355]
+                      - paragraph [ref=e356]: Document release notes and share internally.
+                    - generic [ref=e357]:
+                      - button "Edit Close onboarding sprint" [ref=e358]: Edit
+                      - button "Delete Close onboarding sprint" [ref=e359]: Remove
+              - button "Add a card" [ref=e361]
+          - status [ref=e362]: Draggable item card-2 was dropped over droppable area card-f1dc276445494a5aa9189e5c9eee20ea
+        - complementary [ref=e363]:
+          - generic [ref=e364]:
+            - paragraph [ref=e365]: AI assistant
+            - heading "Board chat" [level=2] [ref=e366]
+            - paragraph [ref=e367]: Ask questions or request card changes in plain language.
+          - log "Conversation" [ref=e368]:
+            - paragraph [ref=e369]: Try “Move the roadmap card to Review” or ask for a board summary.
+          - generic [ref=e371]:
+            - generic [ref=e372]: Ask the board assistant
+            - textbox "Ask the board assistant" [ref=e373]:
+              - /placeholder: Ask or request a card change…
+            - generic [ref=e374]:
+              - generic [ref=e375]: Enter to send · Shift+Enter for a new line
+              - button "Send" [disabled] [ref=e376]
+```

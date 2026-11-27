@@ -2,7 +2,7 @@ services:
   app:
     build: .
     ports:
-      - "${PM_PORT:-8000}:8000"
+      - "127.0.0.1:${PM_PORT:-8000}:8000"
     environment:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       DATABASE_PATH: /data/pm.sqlite3

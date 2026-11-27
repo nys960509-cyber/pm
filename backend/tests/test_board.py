@@ -1,5 +1,6 @@
 import sqlite3
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.auth import SESSION_COOKIE, _sessions
@@ -194,3 +195,31 @@ def test_users_cannot_read_or_change_each_others_boards(client: TestClient) -> N
     user_one_after = client.get("/api/board").json()
     assert any(card["title"] == "User one private" for card in user_one_after["cards"].values())
     assert all(card["title"] != "User two private" for card in user_one_after["cards"].values())
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("PUT", "/api/board/columns/col-backlog", {"title": "C" * 61}),
+        ("POST", "/api/board/columns/col-backlog/cards", {"title": "T" * 201}),
+        ("POST", "/api/board/columns/col-backlog/cards", {"title": "Task", "details": "D" * 5001}),
+        ("PUT", "/api/board/cards/card-1", {"title": "T" * 201, "details": ""}),
+        ("PUT", "/api/board/cards/card-1", {"title": "Task", "details": "D" * 5001}),
+    ],
+)
+def test_rejects_oversized_text(client: TestClient, method: str, path: str, body: dict) -> None:
+    sign_in(client)
+    before = client.get("/api/board").json()
+
+    assert client.request(method, path, json=body).status_code == 422
+    assert client.get("/api/board").json() == before
+
+
+def test_accepts_text_at_the_size_limits(client: TestClient) -> None:
+    sign_in(client)
+
+    assert client.put("/api/board/columns/col-backlog", json={"title": "C" * 60}).status_code == 200
+    created = client.post(
+        "/api/board/columns/col-backlog/cards", json={"title": "T" * 200, "details": "D" * 5000}
+    )
+    assert created.status_code == 200

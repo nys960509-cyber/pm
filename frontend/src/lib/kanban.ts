@@ -15,6 +15,9 @@ export type BoardData = {
   cards: Record<string, Card>;
 };
 
+// Keep in step with the limits in backend/app/board.py.
+export const LIMITS = { columnTitle: 60, cardTitle: 200, cardDetails: 5000 };
+
 export const initialData: BoardData = {
   columns: [
     { id: "col-backlog", title: "Backlog", cardIds: ["card-1", "card-2"] },
@@ -201,6 +204,16 @@ export const getCardMoveTarget = (
   }
   return { columnId: targetColumn.id, position };
 };
+
+export const isEarlierInColumn = (
+  columns: Column[],
+  activeId: string,
+  overId: string
+) =>
+  columns.some((column) => {
+    const activeIndex = column.cardIds.indexOf(activeId);
+    return activeIndex !== -1 && activeIndex < column.cardIds.indexOf(overId);
+  });
 
 export const createId = (prefix: string) => {
   const randomPart = Math.random().toString(36).slice(2, 8);

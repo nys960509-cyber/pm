@@ -1,5 +1,7 @@
 import type { BoardData } from "@/lib/kanban";
 
+export const SESSION_EXPIRED_EVENT = "pm:session-expired";
+
 const request = async <T>(path: string, options: RequestInit = {}): Promise<T> => {
   const response = await fetch(path, {
     ...options,
@@ -10,11 +12,16 @@ const request = async <T>(path: string, options: RequestInit = {}): Promise<T> =
     },
   });
 
+  if (response.status === 401) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+
   if (!response.ok) {
     let message = "The request failed. Please try again.";
     try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) message = body.detail;
+      // Validation errors send a list in detail, which is not readable text.
+      const body = (await response.json()) as { detail?: unknown };
+      if (typeof body.detail === "string") message = body.detail;
     } catch {
       // Use the fallback message when the server did not return JSON.
     }

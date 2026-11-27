@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createCard, deleteCard, editCard, getAssistantHistory, getBoard, moveCardRequest, renameColumn, sendAssistantMessage } from "@/lib/api";
+import { SESSION_EXPIRED_EVENT, createCard, deleteCard, editCard, getAssistantHistory, getBoard, moveCardRequest, renameColumn, sendAssistantMessage } from "@/lib/api";
 import { initialData } from "@/lib/kanban";
 
 const jsonResponse = (body: unknown, status = 200) =>
@@ -59,6 +59,22 @@ describe("board API client", () => {
   it("surfaces a server validation error", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ detail: "Unknown card" }, 404)));
     await expect(deleteCard("missing")).rejects.toThrow("Unknown card");
+  });
+
+  it("does not show a validation error list as text", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ detail: [{ msg: "Too long" }] }, 422)));
+    await expect(editCard("card-1", "Task", "")).rejects.toThrow("The request failed. Please try again.");
+  });
+
+  it("announces an expired session", async () => {
+    const listener = vi.fn();
+    window.addEventListener(SESSION_EXPIRED_EVENT, listener);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ detail: "Not signed in" }, 401)));
+
+    await expect(getBoard()).rejects.toThrow("Not signed in");
+
+    expect(listener).toHaveBeenCalledOnce();
+    window.removeEventListener(SESSION_EXPIRED_EVENT, listener);
   });
 
   it("uses a fallback message for non-JSON errors", async () => {

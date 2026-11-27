@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   closestCorners,
   pointerWithin,
@@ -13,6 +14,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { AssistantChat } from "@/components/AssistantChat";
@@ -24,7 +26,7 @@ import {
   moveCardRequest,
   renameColumn,
 } from "@/lib/api";
-import { getCardMoveTarget, type BoardData } from "@/lib/kanban";
+import { getCardMoveTarget, isEarlierInColumn, type BoardData } from "@/lib/kanban";
 
 const messageFor = (error: unknown) =>
   error instanceof Error ? error.message : "The request failed. Please try again.";
@@ -44,72 +46,93 @@ export const KanbanBoard = () => {
   const [board, setBoard] = useState<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [pendingSaves, setPendingSaves] = useState(0);
   const [error, setError] = useState("");
+  const latestBoard = useRef<BoardData | null>(null);
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 6 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
     })
   );
 
   const cardsById = useMemo(() => board?.cards ?? {}, [board]);
 
-  const loadBoard = useCallback(async () => {
-    setIsLoading(true);
-    setError("");
-    try {
-      setBoard(await getBoard());
-    } catch (requestError) {
-      setError(messageFor(requestError));
-    } finally {
-      setIsLoading(false);
-    }
+  const showBoard = useCallback((nextBoard: BoardData) => {
+    latestBoard.current = nextBoard;
+    setBoard(nextBoard);
   }, []);
+
+  const loadBoard = useCallback(
+    () =>
+      getBoard()
+        .then(showBoard)
+        .catch((requestError: unknown) => setError(messageFor(requestError)))
+        .finally(() => setIsLoading(false)),
+    [showBoard]
+  );
 
   useEffect(() => {
     void loadBoard();
   }, [loadBoard]);
 
-  const commit = async (request: () => Promise<BoardData>): Promise<boolean> => {
-    if (isSaving) return false;
-    setIsSaving(true);
+  const retryLoad = () => {
+    setIsLoading(true);
     setError("");
-    try {
-      setBoard(await request());
-      return true;
-    } catch (requestError) {
-      setError(messageFor(requestError));
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
+    void loadBoard();
+  };
+
+  // Saves run one at a time, in the order they were made.
+  const commit = (request: () => Promise<BoardData>): Promise<boolean> => {
+    if (pendingSaves === 0) setError("");
+    setPendingSaves((count) => count + 1);
+    const result = saveQueue.current.then(async () => {
+      try {
+        showBoard(await request());
+        return true;
+      } catch (requestError) {
+        setError(messageFor(requestError));
+        return false;
+      } finally {
+        setPendingSaves((count) => count - 1);
+      }
+    });
+    saveQueue.current = result;
+    return result;
   };
 
   const handleDragStart = (event: DragStartEvent) => {
-    if (isSaving) return;
     setActiveCardId(event.active.id as string);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveCardId(null);
-    if (isSaving || !board || !event.over) return;
+    if (!event.over || event.active.id === event.over.id) return;
 
+    const activeId = String(event.active.id);
+    const overId = String(event.over.id);
+    const byKeyboard = event.activatorEvent instanceof KeyboardEvent;
     const activeRect = event.active.rect.current.translated;
-    const dropAfter = activeRect
+    const droppedBelow = activeRect
       ? activeRect.top + activeRect.height / 2 >
         event.over.rect.top + event.over.rect.height / 2
       : false;
-    const target = getCardMoveTarget(
-      board.columns,
-      String(event.active.id),
-      String(event.over.id),
-      dropAfter
-    );
-    if (!target) return;
-    void commit(() =>
-      moveCardRequest(String(event.active.id), target.columnId, target.position)
-    );
+
+    void commit(async () => {
+      // Resolve the target when the save runs, after any earlier saves.
+      const current = latestBoard.current!;
+      const dropAfter = byKeyboard
+        ? isEarlierInColumn(current.columns, activeId, overId)
+        : droppedBelow;
+      const target = getCardMoveTarget(current.columns, activeId, overId, dropAfter);
+      return target
+        ? moveCardRequest(activeId, target.columnId, target.position)
+        : current;
+    });
   };
 
   const handleRenameColumn = (columnId: string, title: string) =>
@@ -140,7 +163,7 @@ export const KanbanBoard = () => {
         <p className="text-sm text-red-700" role="alert">{error}</p>
         <button
           type="button"
-          onClick={() => void loadBoard()}
+          onClick={retryLoad}
           className="rounded-full bg-[var(--secondary-purple)] px-5 py-3 text-sm font-semibold text-white"
         >
           Retry loading board
@@ -163,7 +186,7 @@ export const KanbanBoard = () => {
             </button>
           </div>
         )}
-        {isSaving && <p className="sr-only" role="status">Saving board…</p>}
+        {pendingSaves > 0 && <p className="sr-only" role="status">Saving board…</p>}
         <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/80 p-8 shadow-[var(--shadow)] backdrop-blur">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
@@ -230,7 +253,7 @@ export const KanbanBoard = () => {
               </DragOverlay>
             </DndContext>
           </div>
-          <AssistantChat onBoardUpdate={setBoard} />
+          <AssistantChat onBoardUpdate={showBoard} />
         </div>
       </main>
     </div>

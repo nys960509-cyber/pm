@@ -17,10 +17,10 @@ ENV UV_COMPILE_BYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
-COPY backend/pyproject.toml ./pyproject.toml
+COPY backend/pyproject.toml backend/uv.lock ./
 COPY backend/app ./app
 COPY --from=frontend-build /frontend/out ./static
-RUN uv sync --no-dev --no-install-project
+RUN uv sync --locked --no-dev --no-install-project
 
 ENV PATH="/app/.venv/bin:$PATH" \
     STATIC_DIR=/app/static

@@ -1,6 +1,6 @@
 import {
   createId,
-  getCardMoveTarget,
+  getCardMoveTarget, isEarlierInColumn,
   moveCard,
   type Column,
 } from "@/lib/kanban";
@@ -98,5 +98,16 @@ describe("getCardMoveTarget", () => {
     expect(getCardMoveTarget(columns, "card-1", "card-1")).toBeNull();
     expect(getCardMoveTarget(columns, "missing", "card-1")).toBeNull();
     expect(getCardMoveTarget(columns, "card-1", "missing")).toBeNull();
+  });
+});
+
+describe("isEarlierInColumn", () => {
+  const columns = [{ id: "col-a", title: "A", cardIds: ["card-1", "card-2"] }];
+
+  it("is true only when the first card sits above the second in one column", () => {
+    expect(isEarlierInColumn(columns, "card-1", "card-2")).toBe(true);
+    expect(isEarlierInColumn(columns, "card-2", "card-1")).toBe(false);
+    expect(isEarlierInColumn(columns, "card-1", "col-a")).toBe(false);
+    expect(isEarlierInColumn(columns, "missing", "card-2")).toBe(false);
   });
 });

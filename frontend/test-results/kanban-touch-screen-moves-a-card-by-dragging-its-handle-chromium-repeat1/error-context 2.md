@@ -1,0 +1,162 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - alert [ref=e2]
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: Signed in as user
+      - button "Log out" [ref=e6]
+    - main [ref=e8]:
+      - generic [ref=e9]:
+        - generic [ref=e10]:
+          - generic [ref=e11]:
+            - paragraph [ref=e12]: Single Board Kanban
+            - heading "Kanban Studio" [level=1] [ref=e13]
+            - paragraph [ref=e14]: Keep momentum visible. Rename columns, drag cards between stages, and capture quick notes without getting buried in settings.
+          - generic [ref=e15]:
+            - paragraph [ref=e16]: Focus
+            - paragraph [ref=e17]: One board. Five columns. Zero clutter.
+        - generic [ref=e18]:
+          - generic [ref=e19]: Backlog
+          - generic [ref=e21]: Discovery
+          - generic [ref=e23]: In Progress
+          - generic [ref=e25]: Review
+          - generic [ref=e27]: Done
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - generic [ref=e32]:
+              - generic [ref=e34]:
+                - generic [ref=e37]: 4 cards
+                - textbox "Column title" [ref=e38]: Backlog
+              - generic [ref=e39]:
+                - article [ref=e40]:
+                  - generic [ref=e41]:
+                    - button "Move Align roadmap themes" [ref=e42]
+                    - generic [ref=e44]:
+                      - heading "Align roadmap themes" [level=4] [ref=e45]
+                      - paragraph [ref=e46]: Draft quarterly themes with impact statements and metrics.
+                    - generic [ref=e47]:
+                      - button "Edit Align roadmap themes" [ref=e48]: Edit
+                      - button "Delete Align roadmap themes" [ref=e49]: Remove
+                - article [ref=e50]:
+                  - generic [ref=e51]:
+                    - button "Move Gather customer signals" [ref=e52]
+                    - generic [ref=e54]:
+                      - heading "Gather customer signals" [level=4] [ref=e55]
+                      - paragraph [ref=e56]: Review support tags, sales notes, and churn feedback.
+                    - generic [ref=e57]:
+                      - button "Edit Gather customer signals" [ref=e58]: Edit
+                      - button "Delete Gather customer signals" [ref=e59]: Remove
+                - article [ref=e60]:
+                  - generic [ref=e61]:
+                    - button "Move Touch A 1795678795115" [ref=e62]
+                    - generic [ref=e64]:
+                      - heading "Touch A 1795678795115" [level=4] [ref=e65]
+                      - paragraph [ref=e66]: No details yet.
+                    - generic [ref=e67]:
+                      - button "Edit Touch A 1795678795115" [ref=e68]: Edit
+                      - button "Delete Touch A 1795678795115" [ref=e69]: Remove
+                - article [ref=e70]:
+                  - generic [ref=e71]:
+                    - button "Move Touch B 1795678795115" [ref=e72]
+                    - generic [ref=e74]:
+                      - heading "Touch B 1795678795115" [level=4] [ref=e75]
+                      - paragraph [ref=e76]: No details yet.
+                    - generic [ref=e77]:
+                      - button "Edit Touch B 1795678795115" [ref=e78]: Edit
+                      - button "Delete Touch B 1795678795115" [ref=e79]: Remove
+              - button "Add a card" [ref=e81]
+            - generic [ref=e82]:
+              - generic [ref=e84]:
+                - generic [ref=e87]: 1 cards
+                - textbox "Column title" [ref=e88]: Discovery
+              - article [ref=e90]:
+                - generic [ref=e91]:
+                  - button "Move Prototype analytics view" [ref=e92]
+                  - generic [ref=e94]:
+                    - heading "Prototype analytics view" [level=4] [ref=e95]
+                    - paragraph [ref=e96]: Sketch initial dashboard layout and key drill-downs.
+                  - generic [ref=e97]:
+                    - button "Edit Prototype analytics view" [ref=e98]: Edit
+                    - button "Delete Prototype analytics view" [ref=e99]: Remove
+              - button "Add a card" [ref=e101]
+            - generic [ref=e102]:
+              - generic [ref=e104]:
+                - generic [ref=e107]: 2 cards
+                - textbox "Column title" [ref=e108]: In Progress
+              - generic [ref=e109]:
+                - article [ref=e110]:
+                  - generic [ref=e111]:
+                    - button "Move Refine status language" [ref=e112]
+                    - generic [ref=e114]:
+                      - heading "Refine status language" [level=4] [ref=e115]
+                      - paragraph [ref=e116]: Standardize column labels and tone across the board.
+                    - generic [ref=e117]:
+                      - button "Edit Refine status language" [ref=e118]: Edit
+                      - button "Delete Refine status language" [ref=e119]: Remove
+                - article [ref=e120]:
+                  - generic [ref=e121]:
+                    - button "Move Design card layout" [ref=e122]
+                    - generic [ref=e124]:
+                      - heading "Design card layout" [level=4] [ref=e125]
+                      - paragraph [ref=e126]: Add hierarchy and spacing for scanning dense lists.
+                    - generic [ref=e127]:
+                      - button "Edit Design card layout" [ref=e128]: Edit
+                      - button "Delete Design card layout" [ref=e129]: Remove
+              - button "Add a card" [ref=e131]
+            - generic [ref=e132]:
+              - generic [ref=e134]:
+                - generic [ref=e137]: 1 cards
+                - textbox "Column title" [ref=e138]: Review
+              - article [ref=e140]:
+                - generic [ref=e141]:
+                  - button "Move QA micro-interactions" [ref=e142]
+                  - generic [ref=e144]:
+                    - heading "QA micro-interactions" [level=4] [ref=e145]
+                    - paragraph [ref=e146]: Verify hover, focus, and loading states.
+                  - generic [ref=e147]:
+                    - button "Edit QA micro-interactions" [ref=e148]: Edit
+                    - button "Delete QA micro-interactions" [ref=e149]: Remove
+              - button "Add a card" [ref=e151]
+            - generic [ref=e152]:
+              - generic [ref=e154]:
+                - generic [ref=e157]: 2 cards
+                - textbox "Column title" [ref=e158]: Done
+              - generic [ref=e159]:
+                - article [ref=e160]:
+                  - generic [ref=e161]:
+                    - button "Move Ship marketing page" [ref=e162]
+                    - generic [ref=e164]:
+                      - heading "Ship marketing page" [level=4] [ref=e165]
+                      - paragraph [ref=e166]: Final copy approved and asset pack delivered.
+                    - generic [ref=e167]:
+                      - button "Edit Ship marketing page" [ref=e168]: Edit
+                      - button "Delete Ship marketing page" [ref=e169]: Remove
+                - article [ref=e170]:
+                  - generic [ref=e171]:
+                    - button "Move Close onboarding sprint" [ref=e172]
+                    - generic [ref=e174]:
+                      - heading "Close onboarding sprint" [level=4] [ref=e175]
+                      - paragraph [ref=e176]: Document release notes and share internally.
+                    - generic [ref=e177]:
+                      - button "Edit Close onboarding sprint" [ref=e178]: Edit
+                      - button "Delete Close onboarding sprint" [ref=e179]: Remove
+              - button "Add a card" [ref=e181]
+          - status [ref=e182]: Draggable item card-f1b877742880407db9e31a3303628d67 was dropped over droppable area col-backlog
+        - complementary [ref=e183]:
+          - generic [ref=e184]:
+            - paragraph [ref=e185]: AI assistant
+            - heading "Board chat" [level=2] [ref=e186]
+            - paragraph [ref=e187]: Ask questions or request card changes in plain language.
+          - log "Conversation" [ref=e188]:
+            - paragraph [ref=e189]: Try “Move the roadmap card to Review” or ask for a board summary.
+          - generic [ref=e191]:
+            - generic [ref=e192]: Ask the board assistant
+            - textbox "Ask the board assistant" [ref=e193]:
+              - /placeholder: Ask or request a card change…
+            - generic [ref=e194]:
+              - generic [ref=e195]: Enter to send · Shift+Enter for a new line
+              - button "Send" [disabled] [ref=e196]
+```

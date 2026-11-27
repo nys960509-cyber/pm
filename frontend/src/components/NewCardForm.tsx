@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { LIMITS } from "@/lib/kanban";
 
 const initialFormState = { title: "", details: "" };
 
@@ -9,13 +10,16 @@ type NewCardFormProps = {
 export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [formState, setFormState] = useState(initialFormState);
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!formState.title.trim()) {
       return;
     }
+    setIsSaving(true);
     const added = await onAdd(formState.title.trim(), formState.details.trim());
+    setIsSaving(false);
     if (!added) return;
     setFormState(initialFormState);
     setIsOpen(false);
@@ -24,7 +28,8 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
   return (
     <div className="mt-4">
       {isOpen ? (
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit}>
+          <fieldset className="min-w-0 space-y-3" disabled={isSaving}>
           <input
             value={formState.title}
             onChange={(event) =>
@@ -33,6 +38,9 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
             placeholder="Card title"
             className="w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
             required
+            pattern=".*\S.*"
+            title="Enter a title"
+            maxLength={LIMITS.cardTitle}
           />
           <textarea
             value={formState.details}
@@ -41,6 +49,7 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
             }
             placeholder="Details"
             rows={3}
+            maxLength={LIMITS.cardDetails}
             className="w-full resize-none rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--gray-text)] outline-none transition focus:border-[var(--primary-blue)]"
           />
           <div className="flex items-center gap-2">
@@ -61,6 +70,7 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
               Cancel
             </button>
           </div>
+          </fieldset>
         </form>
       ) : (
         <button

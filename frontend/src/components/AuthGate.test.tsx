@@ -59,6 +59,16 @@ describe("AuthGate", () => {
     expect(screen.queryByText("Align roadmap themes")).not.toBeInTheDocument();
   });
 
+  it("returns to sign-in when the session expires", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(response(200, user))
+      .mockResolvedValue(response(401, { detail: "Not signed in" })));
+    render(<AuthGate />);
+
+    expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Your session has ended.");
+  });
+
   it("restores a valid server session on page load", async () => {
     vi.stubGlobal("fetch", vi.fn()
       .mockResolvedValueOnce(response(200, user))

@@ -1,7 +1,8 @@
+from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.auth import User, get_current_user
 from app.database import db_connection
@@ -28,42 +29,24 @@ STARTER_CARDS = [
 ]
 
 
-class ColumnRename(BaseModel):
-    title: str
+# Keep in step with LIMITS in frontend/src/lib/kanban.ts.
+ColumnTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+CardTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+CardDetails = Annotated[str, StringConstraints(max_length=5000)]
 
-    @field_validator("title")
-    @classmethod
-    def title_must_not_be_blank(cls, value: str) -> str:
-        title = value.strip()
-        if not title:
-            raise ValueError("Column title cannot be blank")
-        return title
+
+class ColumnRename(BaseModel):
+    title: ColumnTitle
 
 
 class CardCreate(BaseModel):
-    title: str
-    details: str = ""
-
-    @field_validator("title")
-    @classmethod
-    def title_must_not_be_blank(cls, value: str) -> str:
-        title = value.strip()
-        if not title:
-            raise ValueError("Card title cannot be blank")
-        return title
+    title: CardTitle
+    details: CardDetails = ""
 
 
 class CardEdit(BaseModel):
-    title: str
-    details: str
-
-    @field_validator("title")
-    @classmethod
-    def title_must_not_be_blank(cls, value: str) -> str:
-        title = value.strip()
-        if not title:
-            raise ValueError("Card title cannot be blank")
-        return title
+    title: CardTitle
+    details: CardDetails
 
 
 class CardMove(BaseModel):

@@ -1,5 +1,5 @@
 import { beforeEach, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { initialData, type BoardData } from "@/lib/kanban";
 
@@ -124,6 +124,55 @@ describe("KanbanBoard", () => {
     expect(title).toHaveValue("Keep this draft");
   });
 
+  it("saves a change made while another save is pending", async () => {
+    let finishRename = () => {};
+    api.renameColumn.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishRename = () => resolve(structuredClone(api.board));
+        })
+    );
+    render(<KanbanBoard />);
+    const column = await screen.findByTestId("column-col-backlog");
+    await userEvent.type(within(column).getByLabelText("Column title"), " next{Enter}");
+    await userEvent.click(within(column).getByRole("button", { name: "Delete Align roadmap themes" }));
+    expect(api.deleteCard).not.toHaveBeenCalled();
+
+    await act(async () => finishRename());
+
+    await waitFor(() => expect(api.deleteCard).toHaveBeenCalledWith("card-1"));
+    await waitFor(() => expect(screen.queryByText("Align roadmap themes")).not.toBeInTheDocument());
+  });
+
+  it("keeps an earlier error visible when a queued save succeeds", async () => {
+    let failRename = () => {};
+    api.renameColumn.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          failRename = () => reject(new Error("Rename failed"));
+        })
+    );
+    render(<KanbanBoard />);
+    const column = await screen.findByTestId("column-col-backlog");
+    await userEvent.type(within(column).getByLabelText("Column title"), " next{Enter}");
+    await userEvent.click(within(column).getByRole("button", { name: "Delete Align roadmap themes" }));
+
+    await act(async () => failRename());
+
+    await waitFor(() => expect(screen.queryByText("Align roadmap themes")).not.toBeInTheDocument());
+    expect(screen.getByRole("alert")).toHaveTextContent("Rename failed");
+  });
+
+  it("does not save a card title made of spaces", async () => {
+    render(<KanbanBoard />);
+    const column = await screen.findByTestId("column-col-backlog");
+    await userEvent.click(within(column).getByRole("button", { name: "Edit Align roadmap themes" }));
+    await userEvent.clear(within(column).getByLabelText("Edit card title"));
+    await userEvent.type(within(column).getByLabelText("Edit card title"), "   ");
+    await userEvent.click(within(column).getByRole("button", { name: "Save" }));
+    expect(api.editCard).not.toHaveBeenCalled();
+  });
+
   it("sends chat messages and replaces the board with the returned update", async () => {
     const updatedBoard = cloneBoard();
     updatedBoard.cards["card-1"].title = "AI updated roadmap";
@@ -134,6 +183,7 @@ describe("KanbanBoard", () => {
     render(<KanbanBoard />);
 
     const message = await screen.findByRole("textbox", { name: "Ask the board assistant" });
+    await waitFor(() => expect(message).toBeEnabled());
     await userEvent.type(message, "Rename the roadmap card");
     await userEvent.click(screen.getByRole("button", { name: "Send" }));
 

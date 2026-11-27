@@ -13,7 +13,8 @@ async def main() -> None:
     load_dotenv(repo_root / ".env")
     client = OpenRouterClient()
     try:
-        answer = await client.complete("What is 2 + 2? Reply with only the number.")
+        prompt = "What is 2 + 2? Reply with only the number."
+        answer = await client.complete([{"role": "user", "content": prompt}])
         if "4" not in answer:
             raise OpenRouterError("Smoke check returned an unexpected answer")
         print("OpenRouter smoke check passed (2 + 2 = 4).")

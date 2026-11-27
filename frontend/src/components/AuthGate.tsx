@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { KanbanBoard } from "@/components/KanbanBoard";
+import { SESSION_EXPIRED_EVENT } from "@/lib/api";
 
 type User = { id: string; username: string };
 type AuthState = "checking" | "signed-out" | "signed-in";
@@ -39,6 +40,18 @@ export const AuthGate = () => {
     return () => {
       isCurrent = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const endSession = () => {
+      setUser(null);
+      setPassword("");
+      setError("Your session has ended. Please sign in again.");
+      setAuthState("signed-out");
+    };
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, endSession);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, endSession);
   }, []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

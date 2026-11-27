@@ -18,16 +18,15 @@ class OpenRouterClient:
         self.http_client = http_client or httpx.AsyncClient(timeout=30.0)
         self._owns_http_client = http_client is None
 
-    async def complete(self, prompt: str, json_mode: bool = False) -> str:
+    async def complete(self, messages: list[dict[str, str]], response_format: dict | None = None) -> str:
         if not self.api_key:
             raise OpenRouterError("OPENROUTER_API_KEY is not configured")
         try:
-            payload = {
-                "model": OPENROUTER_MODEL,
-                "messages": [{"role": "user", "content": prompt}],
-            }
-            if json_mode:
-                payload["response_format"] = {"type": "json_object"}
+            payload = {"model": OPENROUTER_MODEL, "messages": messages}
+            if response_format:
+                payload["response_format"] = response_format
+                # Only route to providers that enforce the requested format.
+                payload["provider"] = {"require_parameters": True}
             response = await self.http_client.post(
                 OPENROUTER_URL,
                 headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},

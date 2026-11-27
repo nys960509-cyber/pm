@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
-import type { Card } from "@/lib/kanban";
+import { LIMITS, type Card } from "@/lib/kanban";
 
 type KanbanCardProps = {
   card: Card;
@@ -11,8 +11,16 @@ type KanbanCardProps = {
 };
 
 export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: card.id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: card.id });
+  const [isBusy, setIsBusy] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(card.title);
   const [details, setDetails] = useState(card.details);
@@ -24,8 +32,17 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!title.trim()) return;
+    setIsBusy(true);
     const saved = await onEdit(card.id, title.trim(), details.trim());
+    setIsBusy(false);
     if (saved) setIsEditing(false);
+  };
+
+  const handleDelete = async () => {
+    setIsBusy(true);
+    await onDelete(card.id);
+    setIsBusy(false);
   };
 
   return (
@@ -37,18 +54,21 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
         "transition-all duration-150",
         isDragging && "opacity-60 shadow-[0_18px_32px_rgba(3,33,71,0.16)]"
       )}
-      {...attributes}
-      {...listeners}
+      {...(isEditing ? {} : listeners)}
       data-testid={`card-${card.id}`}
     >
       <div className="flex min-w-0 flex-col gap-3">
         {isEditing ? (
-          <form className="w-full space-y-3" onSubmit={handleSubmit} onPointerDown={(event) => event.stopPropagation()}>
+          <form className="w-full" onSubmit={handleSubmit}>
+            <fieldset className="min-w-0 space-y-3" disabled={isBusy}>
             <input
               aria-label="Edit card title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               required
+              pattern=".*\S.*"
+              title="Enter a title"
+              maxLength={LIMITS.cardTitle}
               className="w-full rounded-lg border border-[var(--stroke)] px-3 py-2 text-sm font-semibold text-[var(--navy-dark)] outline-none focus:border-[var(--primary-blue)]"
             />
             <textarea
@@ -56,6 +76,7 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
               value={details}
               onChange={(event) => setDetails(event.target.value)}
               rows={3}
+              maxLength={LIMITS.cardDetails}
               className="w-full resize-none rounded-lg border border-[var(--stroke)] px-3 py-2 text-sm text-[var(--gray-text)] outline-none focus:border-[var(--primary-blue)]"
             />
             <div className="flex gap-2">
@@ -74,9 +95,19 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
                 Cancel
               </button>
             </div>
+            </fieldset>
           </form>
         ) : (
           <>
+            <button
+              type="button"
+              ref={setActivatorNodeRef}
+              {...attributes}
+              aria-label={`Move ${card.title}`}
+              className="-mt-2 flex h-5 w-full cursor-grab touch-none items-center justify-center rounded-full text-[var(--gray-text)] hover:bg-[var(--surface)]"
+            >
+              <span className="h-1 w-8 rounded-full bg-current opacity-50" />
+            </button>
             <div className="min-w-0 flex-1">
               <h4 className="break-words font-display text-base font-semibold text-[var(--navy-dark)]">
                 {card.title}
@@ -94,6 +125,7 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
                   setIsEditing(true);
                 }}
                 onPointerDown={(event) => event.stopPropagation()}
+                disabled={isBusy}
                 className="rounded-full border border-transparent px-2 py-1 text-xs font-semibold text-[var(--primary-blue)] transition hover:border-[var(--stroke)]"
                 aria-label={`Edit ${card.title}`}
               >
@@ -101,8 +133,9 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
               </button>
               <button
                 type="button"
-                onClick={() => void onDelete(card.id)}
+                onClick={() => void handleDelete()}
                 onPointerDown={(event) => event.stopPropagation()}
+                disabled={isBusy}
                 className="rounded-full border border-transparent px-2 py-1 text-xs font-semibold text-[var(--gray-text)] transition hover:border-[var(--stroke)] hover:text-[var(--navy-dark)]"
                 aria-label={`Delete ${card.title}`}
               >

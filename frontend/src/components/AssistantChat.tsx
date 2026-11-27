@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { getAssistantHistory, sendAssistantMessage, type ChatMessage } from "@/lib/api";
 import type { BoardData } from "@/lib/kanban";
 
@@ -14,6 +14,12 @@ export const AssistantChat = ({ onBoardUpdate }: AssistantChatProps) => {
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages, isSending]);
 
   useEffect(() => {
     let active = true;
@@ -57,7 +63,7 @@ export const AssistantChat = ({ onBoardUpdate }: AssistantChatProps) => {
   };
 
   return (
-    <aside className="flex min-h-[520px] flex-col overflow-hidden rounded-[28px] border border-[var(--stroke)] bg-white/90 shadow-[var(--shadow)] xl:sticky xl:top-6">
+    <aside className="flex h-[640px] max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-[28px] border border-[var(--stroke)] bg-white/90 shadow-[var(--shadow)] xl:sticky xl:top-6">
       <header className="border-b border-[var(--stroke)] px-5 py-5">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--primary-blue)]">AI assistant</p>
         <h2 className="mt-2 font-display text-xl font-semibold text-[var(--navy-dark)]">Board chat</h2>
@@ -66,7 +72,7 @@ export const AssistantChat = ({ onBoardUpdate }: AssistantChatProps) => {
         </p>
       </header>
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" role="log" aria-label="Conversation" aria-live="polite">
+      <div ref={logRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" role="log" aria-label="Conversation" aria-live="polite">
         {isLoadingHistory && <p className="text-sm text-[var(--gray-text)]" role="status">Loading conversation…</p>}
         {!isLoadingHistory && messages.length === 0 && (
           <p className="rounded-2xl bg-[var(--surface)] px-4 py-3 text-sm leading-5 text-[var(--gray-text)]">
